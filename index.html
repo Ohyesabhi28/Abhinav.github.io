@@ -801,6 +801,15 @@ section {
   width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
 }
 
+#open-source { background: var(--bg); }
+#open-source .exp-bullets a { color: var(--white); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+#open-source .exp-bullets a:hover { color: var(--accent); }
+.oss-status {
+  font-family: var(--font-mono); font-size: 11px; color: var(--amber);
+  border: 1px solid rgba(229,192,123,0.35); padding: 1px 8px; border-radius: 2px;
+  margin-left: 6px; white-space: nowrap;
+}
+
 /* ============================================================
    CONTACTS
 ============================================================ */
@@ -1006,7 +1015,11 @@ footer {
 .kbd-btn:hover { border-color: var(--accent); color: var(--accent); }
 .kbd-btn kbd { font-family: var(--font-mono); font-size: 11px; opacity: 0.6; }
 .nav-links { gap: 20px; }
-.nav-links a { font-size: 13px; }
+.nav-links a { font-size: 13px; white-space: nowrap; }
+@media (max-width: 1320px) {
+  nav { padding: 0 32px; }
+  .nav-links { gap: 14px; }
+}
 @media (max-width: 1150px) {
   .nav-links { display: none; }
   .nav-burger { display: flex; }
@@ -1220,6 +1233,7 @@ dialog.palette { top: 14vh; margin: 0 auto; width: min(560px, calc(100% - 32px))
     <li><a href="#skills"><span>#</span>skills</a></li>
     <li><a href="#about-me"><span>#</span>about-me</a></li>
     <li><a href="#experience"><span>#</span>experience</a></li>
+    <li><a href="#open-source"><span>#</span>open-source</a></li>
     <li><a href="#certs"><span>#</span>certs</a></li>
     <li><a href="#ask-ai"><span>#</span>ask-ai</a></li>
     <li><a href="#contacts"><span>#</span>contacts</a></li>
@@ -1237,6 +1251,7 @@ dialog.palette { top: 14vh; margin: 0 auto; width: min(560px, calc(100% - 32px))
   <a href="#skills" onclick="toggleMenu()"><span>#</span>skills</a>
   <a href="#about-me" onclick="toggleMenu()"><span>#</span>about-me</a>
   <a href="#experience" onclick="toggleMenu()"><span>#</span>experience</a>
+  <a href="#open-source" onclick="toggleMenu()"><span>#</span>open-source</a>
   <a href="#certs" onclick="toggleMenu()"><span>#</span>certs</a>
   <a href="#ask-ai" onclick="toggleMenu()"><span>#</span>ask-ai</a>
   <a href="#contacts" onclick="toggleMenu()"><span>#</span>contacts</a>
@@ -1572,6 +1587,54 @@ dialog.palette { top: 14vh; margin: 0 auto; width: min(560px, calc(100% - 32px))
       <ul class="exp-bullets">
         <li>Coordinated and successfully conducted the Candlelight Concert event.</li>
         <li>Supported execution of multiple events across the national-level multifest.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     OPEN SOURCE
+============================================================ -->
+<section id="open-source">
+  <div class="section-heading reveal"><span class="hash">#</span>open-source</div>
+  <p class="section-sub reveal delay-1">Pull requests to other projects, awaiting review (as of Dec 2026)</p>
+
+  <div class="exp-grid">
+    <div class="exp-card reveal delay-2">
+      <div class="exp-header">
+        <div class="exp-role">a2a-python</div>
+      </div>
+      <div class="exp-company">Official Python SDK for the Agent2Agent (A2A) protocol</div>
+      <ul class="exp-bullets">
+        <li><a href="https://github.com/a2aproject/a2a-python/pull/1609" target="_blank" rel="noopener">Keep error details in the v0.3 gRPC client</a> <span class="oss-status">Open · #1609</span></li>
+        <li><a href="https://github.com/a2aproject/a2a-python/pull/1608" target="_blank" rel="noopener">Make the sample CLI and integration tests work on Windows</a> <span class="oss-status">Open · #1608</span></li>
+      </ul>
+    </div>
+    <div class="exp-card reveal delay-3">
+      <div class="exp-header">
+        <div class="exp-role">Qdrant Python client</div>
+      </div>
+      <div class="exp-company">Client library for the Qdrant vector database</div>
+      <ul class="exp-bullets">
+        <li><a href="https://github.com/qdrant/qdrant-client/pull/1739" target="_blank" rel="noopener">Keep the server's default settings when migrating from local mode</a> <span class="oss-status">Open · #1739</span></li>
+      </ul>
+    </div>
+    <div class="exp-card reveal delay-4">
+      <div class="exp-header">
+        <div class="exp-role">OpenHands Software Agent SDK</div>
+      </div>
+      <div class="exp-company">SDK for building software development agents</div>
+      <ul class="exp-bullets">
+        <li><a href="https://github.com/OpenHands/software-agent-sdk/pull/7241" target="_blank" rel="noopener">Stop Windows PowerShell corrupting non-ASCII text</a> <span class="oss-status">Open · #7241</span></li>
+      </ul>
+    </div>
+    <div class="exp-card reveal delay-5">
+      <div class="exp-header">
+        <div class="exp-role">NitroStack</div>
+      </div>
+      <div class="exp-company">TypeScript framework for building MCP servers</div>
+      <ul class="exp-bullets">
+        <li><a href="https://github.com/nitrocloudofficial/nitrostack/pull/377" target="_blank" rel="noopener">Return structured results from tools that declare an output schema</a> <span class="oss-status">Open · #377</span></li>
       </ul>
     </div>
   </div>
