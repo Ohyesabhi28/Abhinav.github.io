@@ -1184,8 +1184,14 @@ dialog.palette { top: 14vh; margin: 0 auto; width: min(560px, calc(100% - 32px))
 .gh-desc { font-size: 13px; line-height: 1.5; flex: 1; }
 .gh-meta { display: flex; gap: 14px; font-family: var(--font-mono); font-size: 11px; opacity: 0.75; }
 .gh-meta .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 5px; }
-.gh-chart { max-width: 100%; border: 1px solid rgba(171,178,191,0.15); padding: 10px; background: rgba(255,255,255,0.02); }
-.gh-chart img { display: block; max-width: 100%; height: auto; }
+.gh-chart { max-width: 100%; border: 1px solid rgba(171,178,191,0.15); padding: 14px; background: rgba(255,255,255,0.02); overflow-x: auto; }
+.gh-chart svg { display: block; width: 100%; min-width: 640px; height: auto; }
+.gh-chart text { font-family: var(--font-mono); font-size: 10px; fill: var(--text); }
+.gh-l0 { fill: rgba(171,178,191,0.10); }
+.gh-l1 { fill: rgba(199,120,221,0.35); }
+.gh-l2 { fill: rgba(199,120,221,0.55); }
+.gh-l3 { fill: rgba(199,120,221,0.78); }
+.gh-l4 { fill: #C778DD; }
 .gh-note { font-family: var(--font-mono); font-size: 12px; opacity: 0.6; margin-top: 10px; }
 
 /* recruiter summary (chat) */
@@ -1459,8 +1465,8 @@ dialog.palette { top: 14vh; margin: 0 auto; width: min(560px, calc(100% - 32px))
   <div class="gh-wrap reveal" id="gh-activity">
     <div class="projects-category-title"><span class="hash">#</span>github-activity</div>
     <div class="gh-grid" id="ghGrid"><p class="gh-note">Loading repositories…</p></div>
-    <div class="gh-chart"><img loading="lazy" src="https://ghchart.rshah.org/c778dd/Ohyesabhi28" alt="GitHub contribution graph for Ohyesabhi28" onerror="this.closest('.gh-chart').style.display='none'"/></div>
-    <p class="gh-note">Live from the public GitHub API · <a href="https://github.com/Ohyesabhi28" target="_blank" rel="noopener" style="color:var(--accent)">see all on GitHub</a></p>
+    <div class="gh-chart" id="ghChart" hidden></div>
+    <p class="gh-note"><span id="ghTotal">Live from GitHub</span> · <a href="https://github.com/Ohyesabhi28" target="_blank" rel="noopener" style="color:var(--accent)">see all on GitHub</a></p>
   </div>
 </section>
 
@@ -2415,10 +2421,46 @@ async function loadGithub() {
   const shown = [...GH_FEATURED, ...own].slice(0, 4);
   grid.innerHTML = shown.map(ghCard).join('');
 }
+/* Contribution chart drawn in the site's colours. */
+function contributionSVG(days) {
+  const STEP = 14, CELL = 11, LEFT = 30, TOP = 16;
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const offset = new Date(days[0].date + 'T00:00:00Z').getUTCDay();
+  let cells = '', labels = '', lastMonth = -1, lastLabelX = -100, width = 0;
+  days.forEach((d, i) => {
+    const date = new Date(d.date + 'T00:00:00Z');
+    const row = (i + offset) % 7;
+    const x = LEFT + Math.floor((i + offset) / 7) * STEP;
+    const month = date.getUTCMonth();
+    if (month !== lastMonth && (row === 0 || i === 0)) {
+      if (x - lastLabelX >= 3 * STEP) { labels += `<text x="${x}" y="10">${MONTHS[month]}</text>`; lastLabelX = x; }
+      lastMonth = month;
+    }
+    const what = `${d.count} contribution${d.count === 1 ? '' : 's'} on ${date.getUTCDate()} ${MONTHS[month]} ${date.getUTCFullYear()}`;
+    cells += `<rect class="gh-l${Number(d.level) || 0}" x="${x}" y="${TOP + row * STEP}" width="${CELL}" height="${CELL}" rx="2"><title>${what}</title></rect>`;
+    width = x + CELL;
+  });
+  ['Mon', 'Wed', 'Fri'].forEach((name, i) => { labels += `<text x="0" y="${TOP + (2 * i + 1) * STEP + 9}">${name}</text>`; });
+  return `<svg viewBox="0 0 ${width} ${TOP + 7 * STEP}" role="img" aria-label="GitHub contributions over the last year">${labels}${cells}</svg>`;
+}
+
+async function loadContributions() {
+  const chart = document.getElementById('ghChart');
+  try {
+    const res = await fetch(`https://github-contributions-api.jogruber.de/v4/${GITHUB_USER}?y=last`);
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    chart.innerHTML = contributionSVG(data.contributions);
+    chart.hidden = false;
+    chart.scrollLeft = chart.scrollWidth; // narrow screens: show the latest weeks
+    document.getElementById('ghTotal').textContent = `${Number(data.total.lastYear)} contributions in the last year`;
+  } catch (e) { chart.hidden = true; }
+}
+
 const ghSection = document.getElementById('gh-activity');
 if (ghSection) {
   const ghObs = new IntersectionObserver(entries => {
-    if (entries[0].isIntersecting) { loadGithub(); ghObs.disconnect(); }
+    if (entries[0].isIntersecting) { loadGithub(); loadContributions(); ghObs.disconnect(); }
   }, { rootMargin: '200px' });
   ghObs.observe(ghSection);
 }
