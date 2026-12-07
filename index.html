@@ -2294,8 +2294,8 @@ document.addEventListener('keydown', e => {
 const GH_FEATURED = [
   { name: 'NutriScan', html_url: 'https://github.com/azure-2k4/NutriScan', description: 'MERN app that analyzes food images with the Gemini API to estimate nutrition and give personalized dietary insights.' }
 ];
-/* Only these repos from your account are shown (add or remove names freely). */
-const GH_SHOW = ['Exoplanet_detection_Habitability_Model', 'Recova', 'LM'];
+/* Your most recently pushed repos are shown, except forks and the ones named here. */
+const GH_HIDE = ['Ohyesabhi28', 'Abhinav.github.io', 'blog'];
 /* One-line descriptions used when the repo has none on GitHub. A repo with no description is hidden. */
 const GH_DESCRIPTIONS = {
   'Exoplanet_detection_Habitability_Model': 'Machine learning model for detecting exoplanets and assessing their habitability.'
@@ -2320,7 +2320,7 @@ async function loadGithub() {
   try {
     try { repos = JSON.parse(sessionStorage.getItem('gh-repos') || 'null') || []; } catch (e) { repos = []; }
     if (!repos.length) {
-      const res = await fetch(`https://api.github.com/users/${GITHUB_USER}/repos?sort=updated&per_page=30`);
+      const res = await fetch(`https://api.github.com/users/${GITHUB_USER}/repos?sort=pushed&per_page=100`);
       if (!res.ok) throw new Error(res.status);
       repos = await res.json();
       try { sessionStorage.setItem('gh-repos', JSON.stringify(repos)); } catch (e) {}
@@ -2328,8 +2328,8 @@ async function loadGithub() {
   } catch (e) { repos = []; }
 
   const own = repos
-    .filter(r => !r.fork && GH_SHOW.includes(r.name))
-    .sort((a, b) => GH_SHOW.indexOf(a.name) - GH_SHOW.indexOf(b.name))
+    .filter(r => !r.fork && !GH_HIDE.includes(r.name))
+    .sort((a, b) => (b.pushed_at || '').localeCompare(a.pushed_at || ''))
     .map(r => ({ ...r, description: r.description || GH_DESCRIPTIONS[r.name] || '' }))
     .filter(r => r.description);
   const shown = [...GH_FEATURED, ...own].slice(0, 4);
